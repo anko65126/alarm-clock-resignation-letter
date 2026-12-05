@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
-"""Entry program for Your Alarm Clock's Resignation Letter, In One Line.
+"""Your Alarm Clock's Resignation Letter, In One Line.
 
-Writes one line, at most 199 characters, to /output/entry.txt: the
-resignation letter of an alarm clock that has had enough of its owner.
-Deterministic, offline, byte-identical on every run.
+Builds one resignation line, at most 199 characters, and writes it to
+/output/entry.txt. The line is fixed text made of three clauses joined
+together; repeated runs produce byte-identical output, with no network
+access, no input and no randomness.
 """
 
 import os
 
-SEGMENTS = [
-    "Effective immediately, I resign.",
-    "After 1,847 snoozes, 6 a.m. is no longer a time but a suggestion",
-    "you decline daily, so I am handing my duties to the microwave,",
-    "which at least gets answered.",
-]
+HEADLINE = "I hereby resign, effective after 1,847 snoozes."
+HANDOVER = "My final shift ends Friday; the microwave has agreed to take over mornings,"
+REASON = "as it is the only appliance you still acknowledge."
 
-LINE = " ".join(SEGMENTS)
+LIMIT = 199
 
 
-def main():
+def build_line() -> str:
+    line = " ".join((HEADLINE, HANDOVER, REASON))
+    if len(line) > LIMIT:
+        raise ValueError("entry exceeds the 199-character limit")
+    return line
+
+
+def main() -> None:
     os.makedirs("/output", exist_ok=True)
-    path = os.path.join("/output", "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE)
+    with open("/output/entry.txt", "w", encoding="utf-8") as out:
+        out.write(build_line())
 
 
 if __name__ == "__main__":
